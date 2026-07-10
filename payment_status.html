@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 shadow text-center">
+            <h4>Payment Status</h4>
+            {% if purchase.status == 'success' %}
+                <div class="alert alert-success"><h5>✅ Successful</h5><p>Added <strong>{{ "%.2f"|format(purchase.credits_added) }} GB</strong></p></div>
+            {% elif purchase.status == 'pending' %}
+                <div class="alert alert-info"><h5>⏳ Pending</h5><p>Check your phone and confirm.</p><p>Reference: <code>{{ purchase.transaction_ref }}</code></p></div>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Dashboard</a>
+            {% else %}
+                <div class="alert alert-danger">Payment failed.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

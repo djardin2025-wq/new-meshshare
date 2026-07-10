@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: meshshare
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: meshshare_db
+          property: connectionString
+      - key: MOMO_PRIMARY_KEY
+        sync: false
+      - key: MOMO_SECONDARY_KEY
+        sync: false
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASSWORD
+        sync: false
+
+databases:
+  - name: meshshare_db
+    plan: frees

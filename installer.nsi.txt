@@ -1,0 +1,126 @@
+; MeshShare Installer Script
+; For use with NSIS (Nullsoft Scriptable Install System)
+
+!define PRODUCT_NAME "MeshShare"
+!define PRODUCT_VERSION "5.0.0"
+!define PRODUCT_PUBLISHER "MeshShare Team"
+!define PRODUCT_WEB_SITE "https://meshshare.com"
+!define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\MeshShare.exe"
+!define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
+!define PRODUCT_UNINST_ROOT_KEY "HKLM"
+
+SetCompressor lzma
+
+; Modern UI
+!include "MUI2.nsh"
+!include "FileFunc.nsh"
+
+; MUI Settings
+!define MUI_ABORTWARNING
+!define MUI_ICON "icon.ico"
+!define MUI_UNICON "icon.ico"
+
+; Language Selection
+!insertmacro MUI_PAGE_LICENSE "license.txt"
+!insertmacro MUI_PAGE_COMPONENTS
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+; Language files
+!insertmacro MUI_LANGUAGE "English"
+
+; Main section
+Section "MeshShare" SEC01
+  SetOutPath "$INSTDIR"
+  SetOverwrite ifnewer
+  
+  ; Main executable
+  File "dist\MeshShare.exe"
+  
+  ; WireGuard installer
+  File "wireguard-installer.exe"
+  
+  ; Documentation
+  File "README.md"
+  File "license.txt"
+  
+  ; Create shortcuts
+  CreateDirectory "$SMPROGRAMS\MeshShare"
+  CreateShortCut "$SMPROGRAMS\MeshShare\MeshShare.lnk" "$INSTDIR\MeshShare.exe"
+  CreateShortCut "$DESKTOP\MeshShare.lnk" "$INSTDIR\MeshShare.exe"
+  
+  ; Write uninstaller
+  WriteUninstaller "$INSTDIR\uninst.exe"
+  
+  ; Registry entries
+  WriteRegStr HKLM "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR\MeshShare.exe"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayName" "$(^Name)"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "UninstallString" "$INSTDIR\uninst.exe"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\MeshShare.exe"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "DisplayVersion" "${PRODUCT_VERSION}"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
+  WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
+  
+  ; Calculate install size
+  ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+  IntFmt $0 "0x%08X" $0
+  WriteRegDWORD ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" "EstimatedSize" "$0"
+SectionEnd
+
+; WireGuard Section
+Section "WireGuard" SEC02
+  SetOutPath "$INSTDIR"
+  ExecWait '"$INSTDIR\wireguard-installer.exe" /quiet /norestart'
+SectionEnd
+
+; Start Menu Shortcuts Section
+Section "Start Menu Shortcuts" SEC03
+  CreateDirectory "$SMPROGRAMS\MeshShare"
+  CreateShortCut "$SMPROGRAMS\MeshShare\MeshShare.lnk" "$INSTDIR\MeshShare.exe"
+  CreateShortCut "$SMPROGRAMS\MeshShare\Uninstall.lnk" "$INSTDIR\uninst.exe"
+SectionEnd
+
+; Desktop Shortcut Section
+Section "Desktop Shortcut" SEC04
+  CreateShortCut "$DESKTOP\MeshShare.lnk" "$INSTDIR\MeshShare.exe"
+SectionEnd
+
+; Uninstaller
+Section "Uninstall"
+  ; Remove shortcuts
+  Delete "$SMPROGRAMS\MeshShare\MeshShare.lnk"
+  Delete "$SMPROGRAMS\MeshShare\Uninstall.lnk"
+  Delete "$DESKTOP\MeshShare.lnk"
+  RMDir "$SMPROGRAMS\MeshShare"
+  
+  ; Remove files
+  Delete "$INSTDIR\MeshShare.exe"
+  Delete "$INSTDIR\wireguard-installer.exe"
+  Delete "$INSTDIR\README.md"
+  Delete "$INSTDIR\license.txt"
+  Delete "$INSTDIR\uninst.exe"
+  
+  ; Remove registry
+  DeleteRegKey ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}"
+  DeleteRegKey HKLM "${PRODUCT_DIR_REGKEY}"
+  
+  ; Remove config
+  RMDir /r "$APPDATA\.meshshare"
+  
+  ; Remove WireGuard
+  ExecWait '"$INSTDIR\wireguard-installer.exe" /uninstall /quiet'
+  
+  SetAutoClose true
+SectionEnd
+
+; Descriptions
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC01} "Main MeshShare application"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC02} "WireGuard VPN client"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC03} "Start menu shortcuts"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC04} "Desktop shortcut"
+!insertmacro MUI_FUNCTION_DESCRIPTION_END

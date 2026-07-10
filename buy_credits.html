@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 shadow">
+            <h4>💳 Buy Credits</h4>
+            <p>Balance: <strong>{{ "%.2f"|format(current_user.credits) }} GB</strong></p>
+            <form action="{{ url_for('initiate_momo_payment_route') }}" method="POST">
+                <div class="mb-3"><label>Phone (MTN MoMo)</label><input type="tel" class="form-control" name="phone" placeholder="078XXXXXXX" required></div>
+                <div class="mb-3"><label>Amount (RWF)</label><input type="number" class="form-control" name="amount" min="100" step="100" value="500" required><small class="text-muted">1 GB = 500 RWF</small></div>
+                <button type="submit" class="btn btn-success w-100">Pay with MTN MoMo</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

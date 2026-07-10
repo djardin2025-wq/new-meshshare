@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3 p-3">
+            <h5>💰 Balance</h5>
+            <h2>{{ "%.2f"|format(current_user.credits) }} GB</h2>
+            <a href="{{ url_for('buy_credits') }}" class="btn btn-success btn-sm">Buy Credits</a>
+        </div>
+        <div class="card p-3">
+            <h5>📝 Create Post</h5>
+            <form action="{{ url_for('create_post') }}" method="POST">
+                <div class="mb-2"><select name="post_type" class="form-select"><option value="free">Free Share</option><option value="sell">Sell (Paid)</option><option value="buy">Buy (I need internet)</option></select></div>
+                <div class="mb-2"><input type="number" step="0.01" class="form-control" name="price_per_gb" placeholder="Price per GB (RWF)" value="0"></div>
+                <div class="mb-2"><input type="number" class="form-control" name="bandwidth" placeholder="Bandwidth (Mbps)" value="10"></div>
+                <div class="mb-2"><input type="text" class="form-control" name="location" placeholder="Location"></div>
+                <div class="mb-2"><textarea class="form-control" name="description" rows="2" placeholder="Description"></textarea></div>
+                <button type="submit" class="btn btn-primary w-100">Post</button>
+            </form>
+        </div>
+        <div class="card mt-3 p-3">
+            <h6>📌 Your Posts</h6>
+            {% for post in my_posts %}
+                <div class="border-bottom py-2">
+                    <span class="badge bg-{{ 'success' if post.post_type == 'free' else 'warning' if post.post_type == 'sell' else 'info' }}">{{ post.post_type }}</span>
+                    {{ post.location }} {% if post.post_type == 'sell' %}<span class="text-muted">{{ post.price_per_gb }} RWF/GB</span>{% endif %}
+                </div>
+            {% else %}<p class="text-muted">No posts.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h4>📡 Marketplace Feed</h4>
+        {% for post in posts %}
+        <div class="card mb-3 p-3 shadow">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="badge bg-{{ 'success' if post.post_type == 'free' else 'warning' if post.post_type == 'sell' else 'info' }}">{{ post.post_type }}</span>
+                    <strong>{{ post.user.username }}</strong> <span class="text-muted">· {{ post.location }}</span>
+                </div>
+                <span class="text-muted">{{ post.created_at.strftime('%b %d, %H:%M') }}</span>
+            </div>
+            <p>{{ post.description }}</p>
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="badge bg-secondary">{{ post.bandwidth_mbps }} Mbps</span>
+                    {% if post.post_type == 'sell' %}<span class="badge bg-warning text-dark">{{ post.price_per_gb }} RWF/GB</span>{% endif %}
+                </div>
+                <form action="{{ url_for('connect_post', post_id=post.id) }}" method="POST">
+                    <button type="submit" class="btn btn-primary btn-sm">Connect</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card p-4 text-center text-muted">No posts available.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

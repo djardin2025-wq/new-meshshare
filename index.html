@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">🌐 MeshShare</h1>
+    <p class="lead">Share your internet connection with anyone, anywhere – free or paid.</p>
+    <hr class="w-50 mx-auto">
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started</a>
+    <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg ms-2">Login</a>
+</div>
+<div class="row mt-5">
+    <div class="col-md-4 text-center"><div class="card p-3"><h5>📡 Nationwide Mesh</h5><p>Connect to peers across Rwanda.</p></div></div>
+    <div class="col-md-4 text-center"><div class="card p-3"><h5>💰 Earn or Save</h5><p>Set your price per GB or share for free.</p></div></div>
+    <div class="col-md-4 text-center"><div class="card p-3"><h5>🔒 Encrypted & Secure</h5><p>All traffic is encrypted via WireGuard.</p></div></div>
+</div>
+{% endblock %}
